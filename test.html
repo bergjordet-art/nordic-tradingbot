@@ -8,27 +8,28 @@
 <div class="card"><div class="sub">TESTMILJØ · v1.0</div><div class="metric" id="score">Kjører tester …</div><div class="muted" id="summary">Kontrollerer handelsreglene med kunstige kursdata.</div><div class="actions"><button class="btn" id="run">Kjør alle tester</button><button class="btn secondary" id="reset">Nullstill</button><a class="btn secondary" href="/">Tilbake til kontrollpanelet</a></div></div>
 <h2>Kontroller som testes</h2><section class="card" id="results"></section>
 
-<h2>Stresstest v2 · 1 000 signaler · 10 000 kr per markedstest</h2>
+<h2>Kapital- og risikotest · 100 000 kr per markedsregime</h2>
 <section class="card">
- <div class="sub">SIMULERT PORTEFØLJE · NOK</div>
- <div class="metric" id="stressEnd">10 000 kr</div>
- <div class="muted" id="stressChange">Klar til å kjøre – fire uavhengige tester med 10 000 kr hver.</div>
- <div class="actions"><button class="btn" id="stressRun">Kjør 1 000 signaler med v2-filter</button></div>
- <div class="test"><div><b>Startkapital per markedsregime</b></div><b>10 000 kr</b></div>
- <div class="test"><div><b>Sluttverdi</b></div><b id="stressFinal">–</b></div>
- <div class="test"><div><b>Resultat etter kostnader</b></div><b id="stressProfit">–</b></div>
+ <div class="sub">TRE RISIKONIVÅER · SAMME STARTKAPITAL OG SAMME SIMULERTE KURSBANE</div>
+ <div class="metric" id="stressEnd">100 000 kr</div>
+ <div class="muted" id="stressChange">Klar til å sammenligne 100, 500 og 1 000 kr planlagt risiko per handel.</div>
+ <div class="actions"><button class="btn" id="stressRun">Sammenlign alle tre risikonivåer</button></div>
+ <div class="test"><div><b>Startkapital per markedsregime</b></div><b>100 000 kr</b></div>
+ <div class="test"><div><b>Gjennomsnittlig sluttverdi</b></div><b id="stressFinal">–</b></div>
+ <div class="test"><div><b>Gjennomsnittlig resultat etter kostnader</b></div><b id="stressProfit">–</b></div>
  <div class="test"><div><b>Treffprosent</b></div><b id="stressWin">–</b></div>
- <div class="test"><div><b>Største verdifall (drawdown)</b></div><b id="stressDD">–</b></div>
+ <div class="test"><div><b>Verste drawdown</b></div><b id="stressDD">–</b></div>
  <div class="test"><div><b>Handler lukket / hoppet over</b></div><b id="stressCount">–</b></div>
  <div class="test"><div><b>Samlede estimerte kostnader</b></div><b id="stressCosts">–</b></div>
  <div class="test"><div><b>Profit factor</b></div><b id="stressPF">–</b></div>
- <div id="stressRegimes" class="muted" style="margin-top:12px;line-height:1.8"></div><div class="notice">V2 kjører 250 muligheter i hvert av fire markedsregimer. Hvert regime får sin egen separate konto på 10 000 kr, slik at ett dårlig regime ikke stopper testingen av de andre. Filteret inkluderer kurtasje, spread og stopptap i risikobudsjettet på 100 kr. Kostnadsanslag: 29 kr per side i Norge, 1 USD per side i USA, USD/NOK 10,50 og 0,15 % spread per side. Dette tester fortsatt forhåndsdefinerte signaler, ikke kvaliteten på de virkelige indikatorene.</div>
+ <div id="stressRegimes" class="muted" style="margin-top:12px;line-height:1.8"></div>
+ <div class="notice">Hvert risikonivå testes med fire separate kontoer på 100 000 kr. Samme simulerte kursbane brukes for alle tre risikonivåene innen hvert regime. Posisjonsgrense 40 %, stop 2 %, mål 4 %, maks 2 samtidige posisjoner er ikke simulert som samtidige her: mulighetene behandles sekvensielt. Kostnadsanslag: 29 kr per side i Norge, 1 USD per side i USA, USD/NOK 10,50 og 0,15 % spread per side. Dette er fortsatt syntetiske kurser og forhåndsdefinerte muligheter – ikke historisk backtest.</div>
 </section>
 
 <h2>Strategifilter v2 · kostnader før kjøp</h2>
 <section class="card">
- <div class="sub">EKSEMPEL MED 10 000 KR EGENKAPITAL</div>
- <div class="test"><div><b>Største planlagte posisjon (40 %)</b><br><small>Før kostnader og kursbevegelser</small></div><b>4 000 kr</b></div>
+ <div class="sub">EKSEMPEL MED 100 000 KR EGENKAPITAL</div>
+ <div class="test"><div><b>Største planlagte posisjon (40 %)</b><br><small>Før kostnader og kursbevegelser</small></div><b>40 000 kr</b></div>
  <div class="test"><div><b>Estimert tur-retur-kostnad i Norge</b><br><small>29 kr per side + 0,15 % spread per side</small></div><b id="nokCost">–</b></div>
  <div class="test"><div><b>Mulig brutto gevinst ved 4 % mål</b></div><b id="nokTarget">–</b></div>
  <div class="test"><div><b>Mulig gevinst etter kostnader</b></div><b id="nokNet">–</b></div>
@@ -76,61 +77,62 @@ const tests=[
 
 function roundTripCost(notional,feePerSide=29,spreadPerSide=.0015){return feePerSide*2+notional*spreadPerSide*2;}
 function isCostEffective(notional,feePerSide=29,target=.04){const costs=roundTripCost(notional,feePerSide);const targetGross=notional*target;return targetGross-costs>=costs;}
-function renderCostFilter(){const n=4000,cost=roundTripCost(n),gross=n*.04;const min=(116/(.04-.006));$("nokCost").textContent=kr(cost);$("nokTarget").textContent=kr(gross);$("nokNet").textContent=kr(gross-cost);$("nokMin").textContent=kr(Math.ceil(min));}
+function renderCostFilter(){const n=40000,cost=roundTripCost(n),gross=n*.04;const min=(116/(.04-.006));$("nokCost").textContent=kr(cost);$("nokTarget").textContent=kr(gross);$("nokNet").textContent=kr(gross-cost);$("nokMin").textContent=kr(Math.ceil(min));}
 function seeded(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
 function kr(n){return Math.round(n).toLocaleString("nb-NO")+" kr";}
 function stressTest(){
  const regimes=[{name:"Oppgang",drift:.0018,vol:.014},{name:"Nedgang",drift:-.0015,vol:.018},{name:"Sidelengs",drift:.00005,vol:.011},{name:"Høy volatilitet",drift:0,vol:.032}];
- let allClosed=0,allSkipped=0,allWins=0,allCosts=0,totalGrossWin=0,totalGrossLoss=0,worstDD=0,sumFinal=0;
- const stats=[];
- regimes.forEach((rg,ri)=>{
-  const rand=seeded(20261229+ri*997),start=10000;
-  let equity=start,peak=start,maxDD=0,closed=0,skipped=0,wins=0,costs=0,grossWin=0,grossLoss=0;
-  for(let i=0;i<250;i++){
-   const usd=i%2===1,fx=usd?10.5:1,entry=usd?100*fx:100;
-   const feeSide=usd?10.5:29,spreadRate=.0015;
-   const fixedFees=feeSide*2;
-   // Inkluderer stopptap, spread og kurtasje i risikobudsjettet på 100 kr.
-   const qtyByRisk=Math.floor((100-fixedFees)/(entry*(.02+spreadRate*2)));
-   const qtyByAllocation=Math.floor(equity*.40/entry);
-   const qtyByCash=Math.floor(equity/entry);
-   const qty=Math.max(0,Math.min(qtyByRisk,qtyByAllocation,qtyByCash));
-   if(qty<1){skipped++;continue;}
-   const notional=qty*entry,tradeCost=roundTripCost(notional,feeSide,spreadRate);
-   // Krever at netto gevinst ved 4 %-målet minst tilsvarer kostnadene.
-   if(!isCostEffective(notional,feeSide)){skipped++;continue;}
-   const stop=entry*.98,target=entry*1.04;
-   let p=entry,exit=entry;
-   for(let d=0;d<15;d++){
-    const shock=(rand()+rand()+rand()-1.5)*Math.sqrt(2)*rg.vol;
-    const open=p*(1+(rand()-.5)*rg.vol*.35);
-    const close=open*(1+rg.drift+shock);
-    const high=Math.max(open,close)*(1+rand()*rg.vol*.85);
-    const low=Math.min(open,close)*(1-rand()*rg.vol*.85);
-    if(low<=stop){exit=open<stop?open:stop;break;}
-    if(high>=target){exit=target;break;}
-    p=close;exit=close;
+ const riskLevels=[100,500,1000], results=[];
+ for(const riskLimit of riskLevels){
+  let allClosed=0,allSkipped=0,allWins=0,allCosts=0,totalWin=0,totalLoss=0,worstDD=0,sumFinal=0;
+  const stats=[];
+  regimes.forEach((rg,ri)=>{
+   const rand=seeded(20261229+ri*997),start=100000;
+   let equity=start,peak=start,maxDD=0,closed=0,skipped=0,wins=0,costs=0,grossWin=0,grossLoss=0;
+   for(let i=0;i<250;i++){
+    const usd=i%2===1,entry=usd?1050:100,feeSide=usd?10.5:29,spreadRate=.0015;
+    const fixedFees=feeSide*2;
+    const qtyByRisk=Math.floor((riskLimit-fixedFees)/(entry*(.02+spreadRate*2)));
+    const qtyByAllocation=Math.floor(equity*.40/entry);
+    const qtyByCash=Math.floor(equity/entry);
+    const qty=Math.max(0,Math.min(qtyByRisk,qtyByAllocation,qtyByCash));
+    if(qty<1){skipped++;continue;}
+    const notional=qty*entry,tradeCost=roundTripCost(notional,feeSide,spreadRate);
+    if(!isCostEffective(notional,feeSide)){skipped++;continue;}
+    const stop=entry*.98,target=entry*1.04;
+    let p=entry,exit=entry;
+    for(let d=0;d<15;d++){
+     const shock=(rand()+rand()+rand()-1.5)*Math.sqrt(2)*rg.vol;
+     const open=p*(1+(rand()-.5)*rg.vol*.35);
+     const close=open*(1+rg.drift+shock);
+     const high=Math.max(open,close)*(1+rand()*rg.vol*.85);
+     const low=Math.min(open,close)*(1-rand()*rg.vol*.85);
+     if(low<=stop){exit=open<stop?open:stop;break;}
+     if(high>=target){exit=target;break;}
+     p=close;exit=close;
+    }
+    const net=(exit-entry)*qty-tradeCost;
+    equity+=net;costs+=tradeCost;closed++;
+    if(net>0){wins++;grossWin+=net;}else{grossLoss+=Math.abs(net);}
+    peak=Math.max(peak,equity);maxDD=Math.max(maxDD,(peak-equity)/peak);
    }
-   const net=(exit-entry)*qty-tradeCost;
-   equity+=net;costs+=tradeCost;closed++;
-   if(net>0){wins++;grossWin+=net;}else{grossLoss+=Math.abs(net);}
-   peak=Math.max(peak,equity);maxDD=Math.max(maxDD,(peak-equity)/peak);
-  }
-  stats.push({name:rg.name,final:equity,net:equity-start,closed,skipped,wins,costs,dd:maxDD});
-  allClosed+=closed;allSkipped+=skipped;allWins+=wins;allCosts+=costs;totalGrossWin+=grossWin;totalGrossLoss+=grossLoss;worstDD=Math.max(worstDD,maxDD);sumFinal+=equity;
- });
- const avgFinal=sumFinal/regimes.length,avgProfit=avgFinal-10000,pct=avgProfit/10000*100,pf=totalGrossLoss?totalGrossWin/totalGrossLoss:(totalGrossWin?Infinity:0);
- $("stressEnd").textContent=kr(avgFinal);
- $("stressEnd").className="metric "+(avgProfit>=0?"pass":"fail");
- $("stressChange").textContent=(avgProfit>=0?"+":"")+kr(avgProfit)+" i gjennomsnitt per regime ("+(pct>=0?"+":"")+pct.toFixed(1).replace(".",",")+" %) · fire separate kontoer";
- $("stressFinal").textContent=kr(avgFinal)+" i snitt";
- $("stressProfit").textContent=(avgProfit>=0?"+":"")+kr(avgProfit)+" i snitt ("+(pct>=0?"+":"")+pct.toFixed(1).replace(".",",")+" %)";
- $("stressWin").textContent=allClosed?(allWins/allClosed*100).toFixed(1).replace(".",",")+" % ("+allWins+" av "+allClosed+")":"0 % (0 handler)";
- $("stressDD").textContent=(worstDD*100).toFixed(1).replace(".",",")+" % (verste enkeltregime)";
- $("stressCount").textContent=allClosed+" lukket / "+allSkipped+" hoppet over";
- $("stressCosts").textContent=kr(allCosts)+" samlet for fire kontoer";
- $("stressPF").textContent=Number.isFinite(pf)?pf.toFixed(2).replace(".",","):(pf===Infinity?"∞":"–");
- $("stressRegimes").innerHTML="<b>Resultat per uavhengige testkonto (10 000 kr hver)</b><br>"+stats.map(s=>s.name+": slutt "+kr(s.final)+" · "+(s.net>=0?"+":"")+kr(s.net)+" · "+s.closed+" handler · "+s.skipped+" hoppet over · "+(s.closed?(s.wins/s.closed*100).toFixed(0):0)+" % treff").join("<br>");
+   stats.push({name:rg.name,final:equity,net:equity-start,closed,skipped,wins,costs,dd:maxDD});
+   allClosed+=closed;allSkipped+=skipped;allWins+=wins;allCosts+=costs;totalWin+=grossWin;totalLoss+=grossLoss;worstDD=Math.max(worstDD,maxDD);sumFinal+=equity;
+  });
+  results.push({riskLimit,avgFinal:sumFinal/4,avgProfit:sumFinal/4-100000,closed:allClosed,skipped:allSkipped,wins:allWins,costs:allCosts,pf:totalLoss?totalWin/totalLoss:(totalWin?Infinity:0),dd:worstDD,stats});
+ }
+ const chosen=results[1];
+ $("stressEnd").textContent=kr(chosen.avgFinal);
+ $("stressEnd").className="metric "+(chosen.avgProfit>=0?"pass":"fail");
+ $("stressChange").textContent="Midtscenario: 500 kr planlagt risiko · "+(chosen.avgProfit>=0?"+":"")+kr(chosen.avgProfit)+" i snitt per regime";
+ $("stressFinal").textContent=kr(chosen.avgFinal)+" (ved 500 kr risiko)";
+ $("stressProfit").textContent=(chosen.avgProfit>=0?"+":"")+kr(chosen.avgProfit)+" ("+(chosen.avgProfit/100000*100).toFixed(1).replace(".",",")+" %)";
+ $("stressWin").textContent=chosen.closed?(chosen.wins/chosen.closed*100).toFixed(1).replace(".",",")+" % ("+chosen.wins+" av "+chosen.closed+")":"0 %";
+ $("stressDD").textContent=(chosen.dd*100).toFixed(1).replace(".",",")+" % (ved 500 kr risiko)";
+ $("stressCount").textContent=chosen.closed+" lukket / "+chosen.skipped+" hoppet over (ved 500 kr)";
+ $("stressCosts").textContent=kr(chosen.costs)+" samlet for fire kontoer (ved 500 kr)";
+ $("stressPF").textContent=Number.isFinite(chosen.pf)?chosen.pf.toFixed(2).replace(".",","):(chosen.pf===Infinity?"∞":"–");
+ $("stressRegimes").innerHTML="<b>Sammenligning – gjennomsnitt av fire markedsregimer</b><br>"+results.map(r=>"<br><b>"+kr(r.riskLimit)+" risiko per handel:</b> slutt "+kr(r.avgFinal)+" · "+(r.avgProfit>=0?"+":"")+kr(r.avgProfit)+" ("+(r.avgProfit/100000*100).toFixed(1).replace(".",",")+" %) · DD "+(r.dd*100).toFixed(1).replace(".",",")+" % · PF "+(Number.isFinite(r.pf)?r.pf.toFixed(2):"∞")+" · "+r.closed+" handler · kostnader "+kr(r.costs)+"<br>"+r.stats.map(s=>s.name+": "+(s.net>=0?"+":"")+kr(s.net)+" ("+(s.net/100000*100).toFixed(1).replace(".",",")+" %)").join(" · ")).join("<br>");
 }
 
 function run(){
