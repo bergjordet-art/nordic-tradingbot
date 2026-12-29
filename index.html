@@ -2,67 +2,124 @@
 <html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020"><title>Nordic Tradingbot</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1020;--card:#141e32;--line:#293650;--muted:#94a3b8;--green:#42d6a0;--amber:#f2c66d;--red:#ff8585;--text:#edf3ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#1b3151,transparent 45%),var(--bg);color:var(--text);font:15px system-ui,sans-serif}.wrap{max-width:1000px;margin:auto;padding:20px 15px 45px}.head,.between{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:10px}.logo{background:linear-gradient(135deg,#45d9a3,#2585ba);color:#071522;font-weight:900;border-radius:12px;padding:10px 13px;font-size:20px}.sub,small,.muted{color:var(--muted)}.sub{font-size:12px}.pill,.tag{font-size:11px;border:1px solid #65532d;color:var(--amber);background:#302719;border-radius:20px;padding:5px 9px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}.card{background:linear-gradient(145deg,#192641,var(--card));border:1px solid var(--line);border-radius:16px;padding:15px;min-width:0}.metric{font-size:25px;font-weight:750;margin:5px 0}.label{font-size:12px;color:var(--muted)}h2{font-size:16px;margin:24px 0 10px}.cols{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}.positive{color:var(--green)}.negative{color:var(--red)}.bar{height:7px;background:#293650;border-radius:9px;margin-top:12px}.bar:after{content:"";display:block;width:25%;height:100%;background:var(--green);border-radius:9px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 5px;border-bottom:1px solid var(--line)}th{font-size:11px;color:var(--muted)}tr:last-child td{border:0}.ticker{font-weight:750}.status{color:var(--amber);font-size:11px}.item{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.notice{margin-top:20px;padding:13px;border:1px solid #65532d;background:#282316;color:#e9d6a5;border-radius:12px;font-size:12px}.foot{text-align:center;color:#687894;font-size:11px;margin-top:24px}.actions{display:flex;align-items:center;gap:10px}.btn{border:1px solid #376b77;background:#163b4b;color:#d9fbff;border-radius:10px;padding:9px 13px;font-weight:650;font-size:13px}.btn:disabled{opacity:.55}.signal{font-weight:700;font-size:11px;border-radius:8px;padding:5px 8px;display:inline-block}.buy{background:#123e35;color:#6ce5b5}.wait{background:#302719;color:#f2c66d}.err{background:#45272d;color:#ffaaaa}.detail{font-size:11px;color:var(--muted);margin-top:4px}.source{font-size:11px;color:var(--muted);margin-top:8px}.empty{text-align:center;color:var(--muted);padding:20px;font-size:13px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#1b3151,transparent 45%),var(--bg);color:var(--text);font:15px system-ui,sans-serif}.wrap{max-width:1000px;margin:auto;padding:20px 15px 45px}.head,.between{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:10px}.logo{background:linear-gradient(135deg,#45d9a3,#2585ba);color:#071522;font-weight:900;border-radius:12px;padding:10px 13px;font-size:20px}.sub,small,.muted{color:var(--muted)}.sub{font-size:12px}.pill,.tag{font-size:11px;border:1px solid #65532d;color:var(--amber);background:#302719;border-radius:20px;padding:5px 9px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}.card{background:linear-gradient(145deg,#192641,var(--card));border:1px solid var(--line);border-radius:16px;padding:15px;min-width:0}.metric{font-size:25px;font-weight:750;margin:5px 0}.label{font-size:12px;color:var(--muted)}h2{font-size:16px;margin:24px 0 10px}.cols{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}.positive{color:var(--green)}.negative{color:var(--red)}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 5px;border-bottom:1px solid var(--line)}th{font-size:11px;color:var(--muted)}tr:last-child td{border:0}.ticker{font-weight:750}.status{color:var(--amber);font-size:11px}.item{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.notice{margin-top:20px;padding:13px;border:1px solid #65532d;background:#282316;color:#e9d6a5;border-radius:12px;font-size:12px}.foot{text-align:center;color:#687894;font-size:11px;margin-top:24px}.actions{display:flex;align-items:center;gap:10px}.btn{border:1px solid #376b77;background:#163b4b;color:#d9fbff;border-radius:10px;padding:9px 13px;font-weight:650;font-size:13px}.btn:disabled{opacity:.55}.signal{font-weight:700;font-size:11px;border-radius:8px;padding:5px 8px;display:inline-block}.buy{background:#123e35;color:#6ce5b5}.wait{background:#302719;color:#f2c66d}.err{background:#45272d;color:#ffaaaa}.detail{font-size:11px;color:var(--muted);margin-top:4px}.source{font-size:11px;color:var(--muted);margin-top:8px}.empty{text-align:center;color:var(--muted);padding:20px;font-size:13px}.scroll{overflow-x:auto}
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.metric{font-size:22px}.wrap{padding:15px 12px 35px}.head{align-items:flex-start}.actions{flex-direction:column;align-items:flex-end}}
 </style></head><body><main class="wrap">
 <header class="head"><div class="brand"><div class="logo">N</div><div><b>Nordic Tradingbot</b><div class="sub">Kontrollpanel · Swing trading</div></div></div><span class="pill">PAPIRHANDEL · INGEN EKTE ORDRE</span></header>
 <div class="between"><h2>Kontooversikt</h2><span class="tag">Virtuell konto · 10 000 kr</span></div>
 <section class="grid">
 <div class="card"><div class="label">Startkapital</div><div class="metric">10 000 kr</div><small>Simulert saldo</small></div>
-<div class="card"><div class="label">Kontoverdi</div><div class="metric" id="account">10 000 kr</div><small id="positions">Motoren er under oppstart</small></div>
+<div class="card"><div class="label">Kontoverdi</div><div class="metric" id="account">10 000 kr</div><small id="positions">Ingen åpne posisjoner</small></div>
 <div class="card"><div class="label">Resultat</div><div class="metric" id="pnl">0 kr</div><small id="return">0,00 % totalt</small></div>
 <div class="card"><div class="label">Aktive signaler</div><div class="metric" id="signals">–</div><small>Av seks overvåkede aksjer</small></div></section>
 <div class="between"><div><h2>Markedsmotor</h2><div class="sub" id="updated">Venter på første datahenting</div></div><div class="actions"><button class="btn" id="refresh">Oppdater kurser</button></div></div>
-<section class="card"><table><thead><tr><th>Instrument</th><th>Kurs</th><th>RSI</th><th>Volum</th><th>Signal</th></tr></thead><tbody id="market"><tr><td colspan="5" class="empty">Henter markedsdata …</td></tr></tbody></table><div class="source" id="source">Markedsdata fra ekstern datakilde. Kan være forsinket.</div></section>
+<section class="card scroll"><table><thead><tr><th>Instrument</th><th>Kurs</th><th>RSI</th><th>Volum</th><th>Signal</th></tr></thead><tbody id="market"><tr><td colspan="5" class="empty">Henter markedsdata …</td></tr></tbody></table><div class="source" id="source">Daglige data fra ekstern datakilde.</div></section>
+<h2>Åpne papirposisjoner</h2><section class="card scroll"><table><thead><tr><th>Instrument</th><th>Antall</th><th>Inngang</th><th>Stop / mål</th><th>Urealisert</th></tr></thead><tbody id="openTrades"><tr><td colspan="5" class="empty">Ingen åpne posisjoner</td></tr></tbody></table></section>
+<h2>Handelshistorikk</h2><section class="card scroll"><table><thead><tr><th>Dato</th><th>Instrument</th><th>Type</th><th>Inngang → utgang</th><th>Resultat</th></tr></thead><tbody id="history"><tr><td colspan="5" class="empty">Ingen avsluttede handler ennå</td></tr></tbody></table></section>
 <div class="cols"><section><h2>Signalregler</h2><div class="card">
 <div class="item"><div><b>Trendfilter</b><br><small>Kurs over SMA20 og SMA50</small></div><span class="positive">Aktiv</span></div>
 <div class="item"><div><b>Momentum</b><br><small>RSI mellom 55 og 70</small></div><span class="positive">Aktiv</span></div>
 <div class="item"><div><b>Volum</b><br><small>Minst 1,5 × 20-dagers snitt</small></div><span class="positive">Aktiv</span></div>
 <div class="item"><div><b>Brudd</b><br><small>Stenging over høyeste nivå siste 20 økter</small></div><span class="positive">Aktiv</span></div>
-<div class="item"><div><b>Risikoplan</b><br><small>100 kr planlagt risiko per handel · maks 2 posisjoner</small></div><span class="status">Kun simulering</span></div>
-</div></section>
-<section><h2>Motorstatus</h2><div class="card">
+<div class="item"><div><b>Risikoplan</b><br><small>100 kr risiko per handel · maks 2 posisjoner</small></div><span class="status">Simulering</span></div>
+</div></section><section><h2>Motorstatus</h2><div class="card">
 <div class="item"><div><b>Datainnhenting</b><br><small id="dataStatus">Starter …</small></div><span class="pill" id="dataPill">VENTER</span></div>
 <div class="item"><div><b>Signalgenerator</b><br><small>Daglige tekniske indikatorer</small></div><span class="pill">AKTIV</span></div>
-<div class="item"><div><b>Papirhandel</b><br><small>Virtuell konto, ingen ordre</small></div><span class="pill">KLARGJØRES</span></div>
+<div class="item"><div><b>Papirhandel</b><br><small id="paperStatus">Lokal simulering klargjøres</small></div><span class="pill">TEST</span></div>
 <div class="item"><div><b>Nordnet</b><br><small>Ingen kontotilkobling</small></div><span class="pill">AV</span></div>
 </div></section></div>
-<div class="notice"><b>Viktig om denne versjonen:</b> Motoren henter daglige kursdata og beregner tekniske signaler. Datakilden kan være forsinket, begrenset eller utilgjengelig. Et signal er ikke en anbefaling eller garanti. Ingen handler gjennomføres, og papirhandel/kontoresultat er foreløpig ikke aktivert. Ikke bruk tallene som grunnlag for ekte ordre.</div>
-<div class="foot">Nordic Tradingbot · Motor v0.2 · Demo og testing</div></main>
+<div class="notice"><b>Viktig:</b> Dette er kun papirhandel. Konto og handler lagres lokalt i nettleseren på denne mobilen. Motoren behandler nye, fullførte dagslys når appen er åpen eller åpnes igjen; den kjører ikke i bakgrunnen når siden er lukket. Første oppstart starter fra dagens data og lager ikke falsk historikk. Yahoo-data er uoffisielle og kan være forsinket. Kostnader er grove estimater. Ingen ekte ordre sendes.</div>
+<div class="foot">Nordic Tradingbot · Papirhandel v0.3 · Kun testing</div></main>
 <script>
+const START=10000, KEY="nordic-paper-v1", MAX_POS=2, RISK=100, MAX_ALLOC=.4, FX=10.5;
 const fmt=(n,d=2)=>Number.isFinite(n)?n.toLocaleString("nb-NO",{minimumFractionDigits:d,maximumFractionDigits:d}):"–";
-const names={ "EQNR.OL":"EQNR","DNB.OL":"DNB","KOG.OL":"KOG" };
+const names={"EQNR.OL":"EQNR","DNB.OL":"DNB","KOG.OL":"KOG"};
+const money=n=>fmt(n,0)+" kr";
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!state||state.version!==1)state={version:1,cash:START,positions:[],trades:[],cursor:{},initialized:{},lastScan:null};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
+const nokPrice=(p,c)=>p*(c==="USD"?FX:1);
+const fee=(c)=>c==="USD"?FX:29;
+const label=s=>names[s]||s;
+function accountValue(data){let val=state.cash;for(const p of state.positions){const x=data.results.find(r=>r.symbol===p.symbol);if(x&&Number.isFinite(x.price))val+=p.qty*nokPrice(x.price,p.currency);}return val;}
+function paintAccount(data){
+ const equity=accountValue(data), pnl=equity-START;
+ document.getElementById("account").textContent=money(equity);
+ document.getElementById("pnl").textContent=(pnl>=0?"+":"")+money(pnl);
+ document.getElementById("pnl").className="metric "+(pnl>=0?"positive":"negative");
+ document.getElementById("return").textContent=fmt(pnl/START*100,2)+" % totalt";
+ document.getElementById("positions").textContent=state.positions.length+" av "+MAX_POS+" åpne posisjoner · kontanter "+money(state.cash);
+ document.getElementById("paperStatus").textContent=state.trades.length+" avsluttede handler · lagret på denne enheten";
+ const op=document.getElementById("openTrades");
+ op.innerHTML=state.positions.length?state.positions.map(p=>{
+  const x=data.results.find(r=>r.symbol===p.symbol), px=x?.price||p.entry, u=(px-p.entry)*p.qty*(p.currency==="USD"?FX:1);
+  return '<tr><td><b>'+label(p.symbol)+'</b></td><td>'+p.qty+'</td><td>'+fmt(p.entry)+'</td><td>'+fmt(p.stop)+' / '+fmt(p.target)+'</td><td class="'+(u>=0?"positive":"negative")+'">'+money(u)+'</td></tr>';
+ }).join(""):'<tr><td colspan="5" class="empty">Ingen åpne posisjoner</td></tr>';
+ const hist=document.getElementById("history");
+ hist.innerHTML=state.trades.length?state.trades.slice(-30).reverse().map(t=>'<tr><td>'+t.exitDate+'</td><td><b>'+label(t.symbol)+'</b></td><td>'+t.reason+'</td><td>'+fmt(t.entry)+' → '+fmt(t.exit)+'</td><td class="'+(t.pnl>=0?"positive":"negative")+'">'+(t.pnl>=0?"+":"")+money(t.pnl)+'</td></tr>').join(""):'<tr><td colspan="5" class="empty">Ingen avsluttede handler ennå</td></tr>';
+}
+function closePosition(pos,bar,price,reason,date){
+ const c=pos.currency, fx=c==="USD"?FX:1, exitFee=fee(c), gross=pos.qty*price*fx, spread=gross*.0015;
+ const net=gross-exitFee-spread;state.cash+=net;
+ const pnl=net-pos.cost;
+ state.trades.push({symbol:pos.symbol,qty:pos.qty,entry:pos.entry,exit:price,pnl,reason,exitDate:date});
+ state.positions=state.positions.filter(p=>p.id!==pos.id);
+}
+function processSymbol(x){
+ if(!x.bars||x.bars.length<2)return;
+ const now=Date.now(), complete=x.bars.filter(b=>now-b.time>30*60*60*1000);
+ if(!complete.length)return;
+ const lastDate=complete[complete.length-1].time;
+ if(!state.initialized[x.symbol]){
+  state.initialized[x.symbol]=true;state.cursor[x.symbol]=lastDate;return;
+ }
+ const cursor=state.cursor[x.symbol]||0;
+ const fresh=complete.filter(b=>b.time>cursor);
+ if(!fresh.length)return;
+ for(const bar of fresh){
+  const idx=x.bars.findIndex(b=>b.time===bar.time), prev=x.bars[idx-1];
+  const pos=state.positions.find(p=>p.symbol===x.symbol);
+  if(pos){
+   const stopHit=bar.low<=pos.stop,targetHit=bar.high>=pos.target;
+   if(stopHit){const fill=bar.open<pos.stop?bar.open:pos.stop;closePosition(pos,bar,fill,"Stop-loss",new Date(bar.time).toLocaleDateString("nb-NO"));}
+   else if(targetHit){closePosition(pos,bar,pos.target,"Gevinstmål",new Date(bar.time).toLocaleDateString("nb-NO"));}
+   else if((Number.isFinite(bar.sma20)&&bar.close<bar.sma20)||(Number.isFinite(bar.sma20)&&Number.isFinite(bar.sma50)&&bar.sma20<bar.sma50)){closePosition(pos,bar,bar.close,"Trendbrudd",new Date(bar.time).toLocaleDateString("nb-NO"));}
+  }
+  if(prev?.buy&&!state.positions.some(p=>p.symbol===x.symbol)&&state.positions.length<MAX_POS){
+   const entry=bar.open, fx=x.currency==="USD"?FX:1, unit=nokPrice(entry,x.currency);
+   const qty=Math.floor(Math.min(RISK/(unit*.02),START*MAX_ALLOC/unit,state.cash/(unit*1.004)));
+   if(qty>0){
+    const gross=qty*unit, entryFee=fee(x.currency), spread=gross*.0015, cost=gross+entryFee+spread;
+    if(cost<=state.cash){
+     state.cash-=cost;state.positions.push({id:x.symbol+"-"+bar.time,symbol:x.symbol,qty,entry,stop:entry*.98,target:entry*1.04,currency:x.currency,cost,opened:new Date(bar.time).toLocaleDateString("nb-NO")});
+    }
+   }
+  }
+  state.cursor[x.symbol]=bar.time;
+ }
+}
 function render(data){
- const body=document.getElementById("market");
- const ok=data.results.filter(x=>x.signal!=="ERROR");
- const buys=ok.filter(x=>x.signal==="BUY").length;
+ const body=document.getElementById("market"), ok=data.results.filter(x=>x.signal!=="ERROR"), buys=ok.filter(x=>x.signal==="BUY").length;
  document.getElementById("signals").textContent=String(buys);
  document.getElementById("updated").textContent="Sist oppdatert: "+new Date(data.fetchedAt).toLocaleString("nb-NO");
- document.getElementById("source").textContent=data.source+" · Daglige data · Siste datapunkt: "+(ok[0]?.date?new Date(ok[0].date).toLocaleDateString("nb-NO"):"ukjent")+".";
+ document.getElementById("source").textContent=data.source+" · Dagsdata · Omtrentlig USD/NOK-kurs brukt i simulering: "+FX+".";
  document.getElementById("dataStatus").textContent=ok.length+" av 6 instrumenter lastet";
  document.getElementById("dataPill").textContent=ok.length?"DATA OK":"FEIL";
  body.innerHTML=data.results.map(x=>{
-  const label=names[x.symbol]||x.symbol;
-  if(x.signal==="ERROR") return '<tr><td><span class="ticker">'+label+'</span><br><small>'+x.name+'</small></td><td colspan="3" class="muted">'+(x.error||"Datafeil")+'</td><td><span class="signal err">FEIL</span></td></tr>';
-  const signal=x.signal==="BUY"?'<span class="signal buy">KJØPSSIGNAL</span>':'<span class="signal wait">AVVENT</span>';
-  return '<tr><td><span class="ticker">'+label+'</span><br><small>'+x.market+' · '+x.currency+'</small><div class="detail">SMA20 '+fmt(x.sma20)+' · SMA50 '+fmt(x.sma50)+'</div></td><td>'+fmt(x.price)+'</td><td>'+fmt(x.rsi,1)+'</td><td>'+(x.volumeRatio===null?"–":fmt(x.volumeRatio,2)+"×")+'</td><td>'+signal+'<div class="detail">'+x.passed+'/4 kriterier</div></td></tr>';
+  const name=label(x.symbol);
+  if(x.signal==="ERROR")return '<tr><td><b>'+name+'</b></td><td colspan="3" class="muted">'+(x.error||"Datafeil")+'</td><td><span class="signal err">FEIL</span></td></tr>';
+  return '<tr><td><b>'+name+'</b><br><small>'+x.market+' · '+x.currency+'</small><div class="detail">SMA20 '+fmt(x.sma20)+' · SMA50 '+fmt(x.sma50)+'</div></td><td>'+fmt(x.price)+'</td><td>'+fmt(x.rsi,1)+'</td><td>'+(x.volumeRatio==null?"–":fmt(x.volumeRatio,2)+"×")+'</td><td><span class="signal '+(x.signal==="BUY"?"buy":"wait")+'">'+(x.signal==="BUY"?"KJØPSSIGNAL":"AVVENT")+'</span><div class="detail">'+x.passed+'/4 kriterier</div></td></tr>';
  }).join("");
+ data.results.forEach(x=>{if(x.signal!=="ERROR")processSymbol(x)});
+ state.lastScan=new Date().toISOString();save();paintAccount(data);
 }
 async function refresh(){
- const btn=document.getElementById("refresh");
- btn.disabled=true;btn.textContent="Henter …";
- document.getElementById("market").innerHTML='<tr><td colspan="5" class="empty">Henter nye markedsdata …</td></tr>';
- try{
-  const response=await fetch("/api/market",{cache:"no-store"});
-  if(!response.ok) throw new Error("Serverfeil "+response.status);
-  const data=await response.json();render(data);
- }catch(error){
-  document.getElementById("market").innerHTML='<tr><td colspan="5" class="empty">Kunne ikke hente data akkurat nå. Prøv igjen senere.</td></tr>';
-  document.getElementById("dataStatus").textContent=error.message;
-  document.getElementById("dataPill").textContent="FEIL";
-  document.getElementById("updated").textContent="Oppdateringen mislyktes";
- }finally{btn.disabled=false;btn.textContent="Oppdater kurser";}
+ const btn=document.getElementById("refresh");btn.disabled=true;btn.textContent="Henter …";
+ try{const r=await fetch("/api/market",{cache:"no-store"});if(!r.ok)throw new Error("Serverfeil "+r.status);const data=await r.json();render(data);}
+ catch(e){document.getElementById("market").innerHTML='<tr><td colspan="5" class="empty">Kunne ikke hente data. Prøv igjen senere.</td></tr>';document.getElementById("dataStatus").textContent=e.message;document.getElementById("dataPill").textContent="FEIL";}
+ finally{btn.disabled=false;btn.textContent="Oppdater kurser";}
 }
 document.getElementById("refresh").addEventListener("click",refresh);
-refresh();
+paintAccount({results:[]});refresh();setInterval(refresh,15*60*1000);
 </script></body></html>
