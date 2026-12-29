@@ -88,9 +88,10 @@ function runPortfolio(series,risk){
    else if(b.high>=price*1.04)exit(positions[positions.length-1],b,price*1.04,"Mål 4 % (inngangsdagen)",date);
   }
   const mark=cash+positions.reduce((v,p)=>{
-   const it=todays.find(x=>x.s.symbol===p.symbol);
-   const px=it?.b.close??p.entry;
-   return v+p.qty*nok(px,p.currency);
+   const s=series.find(x=>x.symbol===p.symbol);
+   let latest=p.entry;
+   for(const bar of s.bars){if(bar.date>date)break;if(bar.date<=date)latest=bar.close;}
+   return v+p.qty*nok(latest,p.currency);
   },0);
   equityCurve.push(mark);peak=Math.max(peak,mark);maxDD=Math.max(maxDD,(peak-mark)/peak);
  }
