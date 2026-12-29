@@ -87,9 +87,10 @@ function stressTest(){
   let allClosed=0,allSkipped=0,allWins=0,allCosts=0,totalWin=0,totalLoss=0,worstDD=0,sumFinal=0;
   const stats=[];
   regimes.forEach((rg,ri)=>{
-   const rand=seeded(20261229+ri*997),start=100000;
+   const start=100000;
    let equity=start,peak=start,maxDD=0,closed=0,skipped=0,wins=0,costs=0,grossWin=0,grossLoss=0;
    for(let i=0;i<250;i++){
+    const rand=seeded(20261229+ri*997+i*7919); // identisk kursbane for samme mulighet på tvers av risikonivåer
     const usd=i%2===1,entry=usd?1050:100,feeSide=usd?10.5:29,spreadRate=.0015;
     const fixedFees=feeSide*2;
     const qtyByRisk=Math.floor((riskLimit-fixedFees)/(entry*(.02+spreadRate*2)));
