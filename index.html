@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020"><title>Nordic Tradingbot</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--card:#141e32;--line:#293650;--muted:#94a3b8;--green:#42d6a0;--amber:#f2c66d;--text:#edf3ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#1b3151,transparent 45%),var(--bg);color:var(--text);font:15px system-ui,sans-serif}.wrap{max-width:1000px;margin:auto;padding:20px 15px 45px}.head,.between{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:10px}.logo{background:linear-gradient(135deg,#45d9a3,#2585ba);color:#071522;font-weight:900;border-radius:12px;padding:10px 13px;font-size:20px}.sub,small,.muted{color:var(--muted)}.sub{font-size:12px}.pill,.tag{font-size:11px;border:1px solid #65532d;color:var(--amber);background:#302719;border-radius:20px;padding:5px 9px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}.card{background:linear-gradient(145deg,#192641,var(--card));border:1px solid var(--line);border-radius:16px;padding:15px;min-width:0}.metric{font-size:25px;font-weight:750;margin:5px 0}.label{font-size:12px;color:var(--muted)}h2{font-size:16px;margin:24px 0 10px}.cols{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}.positive{color:var(--green)}.bar{height:7px;background:#293650;border-radius:9px;margin-top:12px}.bar:after{content:"";display:block;width:25%;height:100%;background:var(--green);border-radius:9px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 5px;border-bottom:1px solid var(--line)}th{font-size:11px;color:var(--muted)}tr:last-child td{border:0}.ticker{font-weight:750}.status{color:var(--amber);font-size:11px}.item{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.notice{margin-top:20px;padding:13px;border:1px solid #65532d;background:#282316;color:#e9d6a5;border-radius:12px;font-size:12px}.foot{text-align:center;color:#687894;font-size:11px;margin-top:24px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.metric{font-size:22px}.wrap{padding:15px 12px 35px}}
+</style></head><body><main class="wrap">
+<header class="head"><div class="brand"><div class="logo">N</div><div><b>Nordic Tradingbot</b><div class="sub">Kontrollpanel · Swing trading</div></div></div><span class="pill">DEMO · SIMULERT</span></header>
+<div class="between"><h2>Kontooversikt</h2><span class="tag">Virtuell konto</span></div>
+<section class="grid">
+<div class="card"><div class="label">Startkapital</div><div class="metric">10 000 kr</div><small>Simulert saldo</small></div>
+<div class="card"><div class="label">Kontoverdi</div><div class="metric">10 000 kr</div><small>Ingen åpne handler</small></div>
+<div class="card"><div class="label">Resultat</div><div class="metric positive">+0 kr</div><small>0,00 % totalt</small></div>
+<div class="card"><div class="label">Posisjoner</div><div class="metric">0 / 2</div><small>Maks to samtidig</small></div></section>
+<h2>Overvåkningsliste</h2><section class="card"><table><thead><tr><th>Instrument</th><th>Marked</th><th>Status</th></tr></thead><tbody>
+<tr><td><span class="ticker">EQNR</span><br><small>Equinor</small></td><td>Oslo</td><td class="status">Følg med</td></tr>
+<tr><td><span class="ticker">DNB</span><br><small>DNB Bank</small></td><td>Oslo</td><td class="status">Følg med</td></tr>
+<tr><td><span class="ticker">KOG</span><br><small>Kongsberg Gruppen</small></td><td>Oslo</td><td class="status">Følg med</td></tr>
+<tr><td><span class="ticker">NVDA</span><br><small>NVIDIA</small></td><td>USA</td><td class="status">Følg med</td></tr>
+<tr><td><span class="ticker">MSFT</span><br><small>Microsoft</small></td><td>USA</td><td class="status">Følg med</td></tr>
+<tr><td><span class="ticker">AMD</span><br><small>Advanced Micro Devices</small></td><td>USA</td><td class="status">Følg med</td></tr>
+</tbody></table></section>
+<div class="cols"><section><h2>Strategiregler</h2><div class="card">
+<div class="item"><div><b>Trendfilter</b><br><small>Kurs over SMA20 og SMA50</small></div><span class="positive">Planlagt</span></div>
+<div class="item"><div><b>Momentum</b><br><small>RSI mellom 55 og 70</small></div><span class="positive">Planlagt</span></div>
+<div class="item"><div><b>Volum</b><br><small>Minst 1,5 × 20-dagers snitt</small></div><span class="positive">Planlagt</span></div>
+<div class="item"><div><b>Risiko</b><br><small>Ingen gearing · maks 2 posisjoner</small></div><span class="positive">Planlagt</span></div>
+</div></section>
+<section><h2>Botstatus</h2><div class="card">
+<div class="item"><div><b>Markedsovervåking</b><br><small>Ingen datakilde tilkoblet</small></div><span class="pill">AV</span></div>
+<div class="item"><div><b>Signaler</b><br><small>Eksempelvisning</small></div><span class="pill">DEMO</span></div>
+<div class="item"><div><b>Nordnet</b><br><small>Ingen kontotilkobling</small></div><span class="pill">AV</span></div>
+<div class="item"><div><b>Risikogrense</b><br><small>Eksempel: 100 kr per handel</small></div><span class="positive">Satt</span></div><div class="bar"></div></div></section></div>
+<div class="notice"><b>Viktig:</b> Dette er en tidlig prototype med demonstrasjonstall. Den viser ikke livekurser eller ekte investeringssignaler, sender ingen ordre og kjører ingen bakgrunnsovervåking. Alle beløp er simulerte.</div>
+<div class="foot">Nordic Tradingbot · Prototype v0.1</div></main></body></html>
