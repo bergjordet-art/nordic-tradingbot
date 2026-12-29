@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020"><title>Historisk backtest – Nordic Tradingbot</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--card:#141e32;--line:#293650;--muted:#94a3b8;--green:#42d6a0;--amber:#f2c66d;--red:#ff8585;--text:#edf3ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#1b3151,transparent 45%),var(--bg);color:var(--text);font:15px system-ui,sans-serif}.wrap{max-width:850px;margin:auto;padding:18px 14px 42px}.head,.between{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{display:flex;align-items:center;gap:10px}.logo{background:linear-gradient(135deg,#45d9a3,#2585ba);color:#071522;font-weight:900;border-radius:12px;padding:10px 13px;font-size:20px}.sub,small,.muted{color:var(--muted)}.sub{font-size:12px}.pill{font-size:10px;border:1px solid #65532d;color:var(--amber);background:#302719;border-radius:20px;padding:5px 8px}.card{background:linear-gradient(145deg,#192641,var(--card));border:1px solid var(--line);border-radius:15px;padding:14px;margin:12px 0}.metric{font-size:25px;font-weight:750;margin:5px 0}.label{font-size:12px;color:var(--muted)}h2{font-size:16px;margin:23px 0 9px}.btn{border:1px solid #376b77;background:#163b4b;color:#d9fbff;border-radius:10px;padding:11px 14px;font-weight:700;font-size:13px;width:100%}.btn:disabled{opacity:.5}.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.row:last-child{border:0}.positive{color:var(--green)}.negative{color:var(--red)}.notice{padding:12px;border:1px solid #65532d;background:#282316;color:#e9d6a5;border-radius:12px;font-size:12px;line-height:1.55;margin-top:14px}.risk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.risk .card{margin:0;padding:11px 9px}.risk .metric{font-size:19px}.small{font-size:11px;color:var(--muted)}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:10px}tr:last-child td{border:0}.error{color:#ffaaaa}.foot{text-align:center;color:#687894;font-size:11px;margin-top:25px}a{color:#8edbc6}@media(max-width:420px){.risk .metric{font-size:16px}.risk .card{padding:9px 7px}.wrap{padding:14px 11px 35px}}
+</style></head><body><main class="wrap">
+<header class="head"><div class="brand"><div class="logo">N</div><div><b>Nordic Tradingbot</b><div class="sub">Historisk test · 5 år</div></div></div><span class="pill">SIMULERING</span></header>
+<div class="card"><div class="label">Historisk backtest · seks aksjer · 100 000 kr startkapital</div><div class="metric" id="status">Klar til å hente historiske kurser</div><div class="small" id="period">EQNR · DNB · KOG · NVDA · MSFT · AMD</div><p class="small">Kjøp ved signal på dagsstenging, tidligst neste handelsdags åpning. Stop 2 %, mål 4 %, trendexit under SMA20 eller SMA20 under SMA50.</p><button class="btn" id="run">Kjør historisk backtest</button><div class="small" style="margin-top:10px"><a href="/test.html">Tilbake til testlaboratoriet</a> · <a href="/">Kontrollpanel</a></div></div>
+<h2>Resultater · samme historiske signaler</h2><div class="risk" id="riskCards"><div class="card"><div class="small">100 kr risiko</div><div class="metric">–</div></div><div class="card"><div class="small">500 kr risiko</div><div class="metric">–</div></div><div class="card"><div class="small">1 000 kr risiko</div><div class="metric">–</div></div></div>
+<section class="card" id="details"><div class="small">Trykk «Kjør historisk backtest» for å hente fem år med dagsdata og beregne resultatene.</div></section>
+<h2>Datagrunnlag</h2><section class="card" id="universe"><div class="small">Ikke hentet ennå.</div></section>
+<div class="notice" id="caveat"><b>Viktig:</b> Yahoo Finance leverer uoffisielle historiske data. Kostnader er estimater: 29 kr per side i Norge, 1 USD per side i USA, fast USD/NOK 10,50 og 0,15 % spread per side. Ingen skatt eller utbytte er inkludert. Stop prioriteres hvis både stop og mål treffes samme dag. Dette er en simulering, ikke dokumentasjon på fremtidig avkastning eller faktisk Nordnet-resultat.</div>
+<div class="foot">Kun historisk simulering · Ingen ekte ordre · Ingen Nordnet-tilkobling</div></main>
+<script>
+const $=id=>document.getElementById(id),kr=n=>Math.round(n).toLocaleString("nb-NO")+" kr",pct=n=>Number(n).toFixed(1).replace(".",",")+" %";
+function render(data){
+ const rs=data.results;
+ $("status").textContent="Historisk test fullført";
+ $("status").className="metric positive";
+ $("period").textContent=data.universe.map(x=>x.symbol+" ("+x.bars+" dager)").join(" · ");
+ $("riskCards").innerHTML=rs.map(r=>'<div class="card"><div class="small">'+r.risk.toLocaleString("nb-NO")+' kr risiko</div><div class="metric '+(r.net>=0?"positive":"negative")+'">'+(r.net>=0?"+":"")+kr(r.net)+'</div><div class="small">'+pct(r.returnPct)+' · DD '+pct(r.maxDrawdownPct)+'</div></div>').join("");
+ $("details").innerHTML=rs.map(r=>'<h3 style="font-size:14px;margin:4px 0 8px">'+r.risk.toLocaleString("nb-NO")+' kr planlagt risiko per handel</h3>'+
+  '<div class="row"><span>Sluttverdi</span><b>'+kr(r.finalValue)+'</b></div>'+
+  '<div class="row"><span>Avkastning</span><b class="'+(r.net>=0?"positive":"negative")+'">'+pct(r.returnPct)+'</b></div>'+
+  '<div class="row"><span>Maksimalt fall (drawdown)</span><b>'+pct(r.maxDrawdownPct)+'</b></div>'+
+  '<div class="row"><span>Lukkede handler / avviste</span><b>'+r.closedTrades+' / '+r.skippedTrades+'</b></div>'+
+  '<div class="row"><span>Treffprosent</span><b>'+pct(r.winRatePct)+'</b></div>'+
+  '<div class="row"><span>Profit factor</span><b>'+(r.profitFactor===null?"∞":Number(r.profitFactor).toFixed(2).replace(".",","))+'</b></div>'+
+  '<div class="row"><span>Estimerte kostnader</span><b>'+kr(r.estimatedCosts)+'</b></div>'+
+  '<div class="row"><span>Åpne posisjoner ved sluttdato</span><b>'+r.openPositions.length+'</b></div>'+
+  (r.openPositions.length?'<div class="small">Åpne: '+r.openPositions.map(p=>p.name+' ('+p.qty+')').join(", ")+'</div>':'')+
+  '<div class="small" style="margin:10px 0 20px">Testperiode til '+r.lastDate+'. Startkapital 100 000 kr.</div>').join("");
+ $("universe").innerHTML=data.universe.map(x=>'<div class="row"><span><b>'+x.name+'</b> · '+x.symbol+'</span><span>'+x.from+' → '+x.to+'<br><span class="small">'+x.bars+' dagsbars</span></span></div>').join("");
+ $("caveat").innerHTML="<b>Begrensninger:</b> "+data.disclaimer+" Dette er en historisk simulering, ikke en prognose eller garanti. Yahoo-data er uoffisielle og kan være endret eller mangelfulle.";
+}
+async function run(){
+ const b=$("run");b.disabled=true;b.textContent="Henter 5 års historikk …";$("status").textContent="Laster historiske data for seks aksjer …";$("status").className="metric";
+ try{const r=await fetch("/api/backtest",{cache:"no-store"}),j=await r.json();if(!r.ok)throw new Error(j.error||"Kunne ikke hente historikk");render(j);}
+ catch(e){$("status").textContent="Kunne ikke fullføre testen";$("status").className="metric error";$("details").innerHTML='<div class="error">'+e.message+'</div><div class="small">Prøv igjen senere. Ingen testresultater blir vist hvis datagrunnlaget ikke kan hentes.</div>';}
+ finally{b.disabled=false;b.textContent="Kjør på nytt";}
+}
+$("run").addEventListener("click",run);
+</script></body></html>
