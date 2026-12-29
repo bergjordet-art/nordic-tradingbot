@@ -39,7 +39,7 @@ const tests=[
  ["Ingen lukking når ingen exitregel er truffet",()=>{const r=closeAt({stop:98,target:104},{open:100,low:99,high:103,close:102,sma20:99,sma50:96});assert(r===null);}],
  ["Maksimalt to posisjoner håndheves",()=>{const p=[{symbol:"EQNR"},{symbol:"DNB"}];assert(!canOpen("KOG",p));}],
  ["Duplikatkjøp i samme instrument avvises",()=>{const p=[{symbol:"EQNR"}];assert(!canOpen("EQNR",p));assert(canOpen("DNB",p));}],
- ["Risiko per handel begrenses til omtrent 100 kr",()=>{const q=sizePosition(100,10000,10000);assert(q===50);assert(q*100*.02<=100);}],
+ ["Risiko per handel begrenses til omtrent 100 kr",()=>{const q=sizePosition(100,100000,100000);assert(q===50);assert(q*100*.02<=100);}],
  ["Posisjonsstørrelse begrenses til 40 % av egenkapital",()=>{const q=sizePosition(10,10000,10000);assert(q*10<=4000);}],
  ["Ingen kjøp uten tilgjengelig kontantbeholdning",()=>{assert(sizePosition(100,10000,0)===0);}]
 ];
