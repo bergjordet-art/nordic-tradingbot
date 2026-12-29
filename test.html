@@ -24,7 +24,17 @@
  <div class="test"><div><b>Profit factor</b></div><b id="stressPF">–</b></div>
  <div id="stressRegimes" class="muted" style="margin-top:12px;line-height:1.8"></div><div class="notice">Modellen kjører 1 000 forhåndsdefinerte kjøpssignaler etter hverandre, én posisjon om gangen, med opptil 15 kunstige dagsbarer per handel. Den bruker 2 % stop, 4 % mål og kostnadsanslag (29 kr per side i NOK, 1 USD per side i USA, USD/NOK 10,50 og 0,15 % spread per side). Den tester ikke om indikatorene faktisk finner gode signaler, og er ikke en full simulering av to samtidige posisjoner.</div>
 </section>
-<h2>Hva dette testmiljøet gjør</h2><section class="card">
+
+<h2>Strategifilter v2 · kostnader før kjøp</h2>
+<section class="card">
+ <div class="sub">EKSEMPEL MED 10 000 KR EGENKAPITAL</div>
+ <div class="test"><div><b>Største planlagte posisjon (40 %)</b><br><small>Før kostnader og kursbevegelser</small></div><b>4 000 kr</b></div>
+ <div class="test"><div><b>Estimert tur-retur-kostnad i Norge</b><br><small>29 kr per side + 0,15 % spread per side</small></div><b id="nokCost">–</b></div>
+ <div class="test"><div><b>Mulig brutto gevinst ved 4 % mål</b></div><b id="nokTarget">–</b></div>
+ <div class="test"><div><b>Mulig gevinst etter kostnader</b></div><b id="nokNet">–</b></div>
+ <div class="test"><div><b>Minste posisjon for v2-filteret</b><br><small>Potensiell netto gevinst må være minst like stor som alle estimerte kostnader</small></div><b id="nokMin">–</b></div>
+ <div class="notice">V2-filteret avviser et kjøp hvis beregnet gevinst ved 4 % mål ikke dekker kostnadene med minst 1× ekstra margin. Dette reduserer kostnadsfølsomme handler, men garanterer ikke at målet nås eller at handelen blir lønnsom.</div>
+</section><h2>Hva dette testmiljøet gjør</h2><section class="card">
 <div class="test"><div><b>Stop-loss</b><br><small>Kontrollerer at posisjonen lukkes ved 2 % fall.</small></div><span>02 %</span></div>
 <div class="test"><div><b>Gevinstmål</b><br><small>Kontrollerer at posisjonen lukkes ved 4 % oppgang.</small></div><span>04 %</span></div>
 <div class="test"><div><b>Konservativ utførelse</b><br><small>Hvis stop og mål treffes samme dag, regnes stop først.</small></div><span>Forsiktig</span></div>
@@ -58,9 +68,12 @@ const tests=[
  ["Duplikatkjøp i samme instrument avvises",()=>{const p=[{symbol:"EQNR"}];assert(!canOpen("EQNR",p));assert(canOpen("DNB",p));}],
  ["Risiko per handel begrenses til omtrent 100 kr",()=>{const q=sizePosition(100,100000,100000);assert(q===50);assert(q*100*.02<=100);}],
  ["Posisjonsstørrelse begrenses til 40 % av egenkapital",()=>{const q=sizePosition(10,10000,10000);assert(q*10<=4000);}],
- ["Ingen kjøp uten tilgjengelig kontantbeholdning",()=>{assert(sizePosition(100,10000,0)===0);}]
+ ["Ingen kjøp uten tilgjengelig kontantbeholdning",()=>{assert(sizePosition(100,10000,0)===0);}],\n ["Kostnadsfilter avviser for liten norsk handel",()=>{assert(!isCostEffective(1000,29));}],\n ["Kostnadsfilter godkjenner stor nok norsk handel",()=>{assert(isCostEffective(4000,29));}],\n ["Kostnadsfilter inkluderer både kurtasje og spread",()=>{assert(roundTripCost(4000,29)===70);}]
 ];
 
+function roundTripCost(notional,feePerSide=29,spreadPerSide=.0015){return feePerSide*2+notional*spreadPerSide*2;}
+function isCostEffective(notional,feePerSide=29,target=.04){const costs=roundTripCost(notional,feePerSide);const targetGross=notional*target;return targetGross-costs>=costs;}
+function renderCostFilter(){const n=4000,cost=roundTripCost(n),gross=n*.04;const min=(58/(.04-.006));$("nokCost").textContent=kr(cost);$("nokTarget").textContent=kr(gross);$("nokNet").textContent=kr(gross-cost);$("nokMin").textContent=kr(Math.ceil(min));}
 function seeded(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
 function kr(n){return Math.round(n).toLocaleString("nb-NO")+" kr";}
 function stressTest(){
