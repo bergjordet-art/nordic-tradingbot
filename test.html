@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020"><title>Nordic Tradingbot – Testlaboratorium</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--card:#141e32;--line:#293650;--muted:#94a3b8;--green:#42d6a0;--amber:#f2c66d;--red:#ff8585;--text:#edf3ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#1b3151,transparent 45%),var(--bg);color:var(--text);font:15px system-ui,sans-serif}.wrap{max-width:850px;margin:auto;padding:20px 15px 45px}.head,.between{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:10px}.logo{background:linear-gradient(135deg,#45d9a3,#2585ba);color:#071522;font-weight:900;border-radius:12px;padding:10px 13px;font-size:20px}.sub,small,.muted{color:var(--muted)}.sub{font-size:12px}.pill{font-size:11px;border:1px solid #65532d;color:var(--amber);background:#302719;border-radius:20px;padding:5px 9px}.card{background:linear-gradient(145deg,#192641,var(--card));border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}.metric{font-size:27px;font-weight:750;margin:5px 0}h2{font-size:16px;margin:24px 0 10px}.btn{border:1px solid #376b77;background:#163b4b;color:#d9fbff;border-radius:10px;padding:10px 14px;font-weight:650;font-size:13px}.btn.secondary{background:#202c42;border-color:#43516a}.actions{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.test{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.test:last-child{border:0}.pass{color:var(--green);font-weight:700}.fail{color:var(--red);font-weight:700}.notice{margin-top:18px;padding:13px;border:1px solid #65532d;background:#282316;color:#e9d6a5;border-radius:12px;font-size:12px}.foot{text-align:center;color:#687894;font-size:11px;margin-top:24px}a{color:#8edbc6}
+</style></head><body><main class="wrap">
+<header class="head"><div class="brand"><div class="logo">N</div><div><b>Nordic Tradingbot</b><div class="sub">Isolert testlaboratorium</div></div></div><span class="pill">TESTDATA · INGEN BØRSKOBLING</span></header>
+<div class="card"><div class="sub">TESTMILJØ · v1.0</div><div class="metric" id="score">Kjører tester …</div><div class="muted" id="summary">Kontrollerer handelsreglene med kunstige kursdata.</div><div class="actions"><button class="btn" id="run">Kjør alle tester</button><button class="btn secondary" id="reset">Nullstill</button><a class="btn secondary" href="/">Tilbake til kontrollpanelet</a></div></div>
+<h2>Kontroller som testes</h2><section class="card" id="results"></section>
+<h2>Hva dette testmiljøet gjør</h2><section class="card">
+<div class="test"><div><b>Stop-loss</b><br><small>Kontrollerer at posisjonen lukkes ved 2 % fall.</small></div><span>02 %</span></div>
+<div class="test"><div><b>Gevinstmål</b><br><small>Kontrollerer at posisjonen lukkes ved 4 % oppgang.</small></div><span>04 %</span></div>
+<div class="test"><div><b>Konservativ utførelse</b><br><small>Hvis stop og mål treffes samme dag, regnes stop først.</small></div><span>Forsiktig</span></div>
+<div class="test"><div><b>Posisjonsgrenser</b><br><small>Avviser duplikatkjøp og mer enn to samtidige posisjoner.</small></div><span>Maks 2</span></div>
+<div class="test"><div><b>Risikostørrelse</b><br><small>Begrenser planlagt tap til 100 kr per handel og posisjonsstørrelse til 40 % av startkapitalen.</small></div><span>100 kr</span></div>
+</section>
+<div class="notice"><b>Viktig:</b> Dette laboratoriet bruker bare konstruerte testkurser. Resultatene viser om de programmerte reglene oppfører seg som forventet – ikke om strategien tjener penger i markedet. Testene endrer ikke papirkontoen i hovedappen og sender ingen ordre.</div>
+<div class="foot">Nordic Tradingbot · Separat testmiljø · Kun simulering</div></main>
+<script>
+const $=id=>document.getElementById(id);
+function assert(ok,msg){if(!ok)throw new Error(msg||"Testen feilet");}
+function closeAt(position,bar){
+ const stop=bar.low<=position.stop, target=bar.high>=position.target;
+ if(stop)return {price:bar.open<position.stop?bar.open:position.stop,reason:"Stop-loss"};
+ if(target)return {price:position.target,reason:"Gevinstmål"};
+ if(bar.close<bar.sma20 || bar.sma20<bar.sma50)return {price:bar.close,reason:"Trendbrudd"};
+ return null;
+}
+function canOpen(symbol,positions){return positions.length<2&&!positions.some(p=>p.symbol===symbol);}
+function sizePosition(price,equity,cash,risk=100){
+ const qty=Math.floor(Math.min(risk/(price*.02),equity*.4/price,cash/price));
+ return Math.max(0,qty);
+}
+const tests=[
+ ["Stop-loss utløses ved 2 % fall",()=>{const r=closeAt({stop:98,target:104},{open:100,low:97,high:102,close:99,sma20:98,sma50:95});assert(r?.reason==="Stop-loss"&&r.price===98);}],
+ ["Gevinstmål utløses ved 4 % oppgang",()=>{const r=closeAt({stop:98,target:104},{open:100,low:101,high:105,close:104,sma20:99,sma50:96});assert(r?.reason==="Gevinstmål"&&r.price===104);}],
+ ["Stop prioriteres hvis stop og mål treffes samme dag",()=>{const r=closeAt({stop:98,target:104},{open:100,low:97,high:105,close:102,sma20:99,sma50:96});assert(r?.reason==="Stop-loss"&&r.price===98);}],
+ ["Trendbrudd lukker posisjonen",()=>{const r=closeAt({stop:98,target:104},{open:100,low:99,high:101,close:97,sma20:98,sma50:95});assert(r?.reason==="Trendbrudd"&&r.price===97);}],
+ ["Ingen lukking når ingen exitregel er truffet",()=>{const r=closeAt({stop:98,target:104},{open:100,low:99,high:103,close:102,sma20:99,sma50:96});assert(r===null);}],
+ ["Maksimalt to posisjoner håndheves",()=>{const p=[{symbol:"EQNR"},{symbol:"DNB"}];assert(!canOpen("KOG",p));}],
+ ["Duplikatkjøp i samme instrument avvises",()=>{const p=[{symbol:"EQNR"}];assert(!canOpen("EQNR",p));assert(canOpen("DNB",p));}],
+ ["Risiko per handel begrenses til omtrent 100 kr",()=>{const q=sizePosition(100,10000,10000);assert(q===50);assert(q*100*.02<=100);}],
+ ["Posisjonsstørrelse begrenses til 40 % av egenkapital",()=>{const q=sizePosition(10,10000,10000);assert(q*10<=4000);}],
+ ["Ingen kjøp uten tilgjengelig kontantbeholdning",()=>{assert(sizePosition(100,10000,0)===0);}]
+];
+function run(){
+ const out=[];let passed=0;
+ for(const [name,fn] of tests){try{fn();passed++;out.push({name,ok:true});}catch(e){out.push({name,ok:false,error:e.message});}}
+ $("score").textContent=passed+" / "+tests.length+" tester bestått";
+ $("score").className="metric "+(passed===tests.length?"pass":"fail");
+ $("summary").textContent=passed===tests.length?"Alle kontroller oppførte seg som forventet i de konstruerte testene.":(tests.length-passed)+" test(er) trenger gjennomgang.";
+ $("results").innerHTML=out.map(t=>'<div class="test"><div><b>'+t.name+'</b>'+(t.error?'<br><small>'+t.error+'</small>':'')+'</div><span class="'+(t.ok?"pass":"fail")+'">'+(t.ok?"BESTÅTT":"FEILET")+'</span></div>').join("");
+}
+$("run").addEventListener("click",run);
+$("reset").addEventListener("click",()=>{$("score").textContent="Klar for test";$("score").className="metric";$("summary").textContent="Ingen testkjøring aktiv."; $("results").innerHTML='<div class="muted">Trykk «Kjør alle tester» for å starte.</div>';});
+run();
+</script></body></html>
