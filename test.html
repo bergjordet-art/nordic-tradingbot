@@ -7,6 +7,23 @@
 <header class="head"><div class="brand"><div class="logo">N</div><div><b>Nordic Tradingbot</b><div class="sub">Isolert testlaboratorium</div></div></div><span class="pill">TESTDATA · INGEN BØRSKOBLING</span></header>
 <div class="card"><div class="sub">TESTMILJØ · v1.0</div><div class="metric" id="score">Kjører tester …</div><div class="muted" id="summary">Kontrollerer handelsreglene med kunstige kursdata.</div><div class="actions"><button class="btn" id="run">Kjør alle tester</button><button class="btn secondary" id="reset">Nullstill</button><a class="btn secondary" href="/">Tilbake til kontrollpanelet</a></div></div>
 <h2>Kontroller som testes</h2><section class="card" id="results"></section>
+
+<h2>Stresstest · 1 000 handler fra 10 000 kr</h2>
+<section class="card">
+ <div class="sub">SIMULERT PORTEFØLJE · NOK</div>
+ <div class="metric" id="stressEnd">10 000 kr</div>
+ <div class="muted" id="stressChange">Klar til å kjøre – startkapital 10 000 kr.</div>
+ <div class="actions"><button class="btn" id="stressRun">Kjør 1 000 handler</button></div>
+ <div class="test"><div><b>Startkapital</b></div><b>10 000 kr</b></div>
+ <div class="test"><div><b>Sluttverdi</b></div><b id="stressFinal">–</b></div>
+ <div class="test"><div><b>Resultat etter kostnader</b></div><b id="stressProfit">–</b></div>
+ <div class="test"><div><b>Treffprosent</b></div><b id="stressWin">–</b></div>
+ <div class="test"><div><b>Største verdifall (drawdown)</b></div><b id="stressDD">–</b></div>
+ <div class="test"><div><b>Handler lukket / hoppet over</b></div><b id="stressCount">–</b></div>
+ <div class="test"><div><b>Samlede estimerte kostnader</b></div><b id="stressCosts">–</b></div>
+ <div class="test"><div><b>Profit factor</b></div><b id="stressPF">–</b></div>
+ <div id="stressRegimes" class="muted" style="margin-top:12px;line-height:1.8"></div>
+</section>
 <h2>Hva dette testmiljøet gjør</h2><section class="card">
 <div class="test"><div><b>Stop-loss</b><br><small>Kontrollerer at posisjonen lukkes ved 2 % fall.</small></div><span>02 %</span></div>
 <div class="test"><div><b>Gevinstmål</b><br><small>Kontrollerer at posisjonen lukkes ved 4 % oppgang.</small></div><span>04 %</span></div>
@@ -43,6 +60,54 @@ const tests=[
  ["Posisjonsstørrelse begrenses til 40 % av egenkapital",()=>{const q=sizePosition(10,10000,10000);assert(q*10<=4000);}],
  ["Ingen kjøp uten tilgjengelig kontantbeholdning",()=>{assert(sizePosition(100,10000,0)===0);}]
 ];
+
+function seeded(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function kr(n){return Math.round(n).toLocaleString("nb-NO")+" kr";}
+function stressTest(){
+ const rand=seeded(20261229), start=10000;
+ let equity=start,peak=start,maxDD=0,wins=0,losses=0,grossWin=0,grossLoss=0,costs=0,closed=0,skipped=0;
+ const regimes=[{name:"Oppgang",drift:.0018,vol:.014},{name:"Nedgang",drift:-.0015,vol:.018},{name:"Sidelengs",drift:.00005,vol:.011},{name:"Høy volatilitet",drift:0,vol:.032}];
+ const stats=regimes.map(r=>({name:r.name,closed:0,net:0,wins:0}));
+ for(let i=0;i<1000;i++){
+  const rg=regimes[Math.floor(i/250)], st=stats[Math.floor(i/250)];
+  // NOK/USD-kurser modelleres i NOK-ekvivalent. Hver kandidat er et nytt signal.
+  const usd=i%2===1, fx=usd?10.5:1, entry=usd?100*fx:100;
+  const qty=Math.floor(Math.min(100/(entry*.02),equity*.40/entry));
+  if(qty<1||equity<=0){skipped++;continue;}
+  const notional=qty*entry, buyFee=usd?10.5:29, sellFee=usd?10.5:29;
+  const spread=notional*.0015*2, fee=buyFee+sellFee, tradeCost=spread+fee;
+  // Simuler opptil 15 dagsbarer. Stop prioriteres dersom stop og mål treffes i samme bar.
+  let p=entry, exit=entry, reason="Tids-/trendexit";
+  const stop=entry*.98,target=entry*1.04;
+  for(let d=0;d<15;d++){
+   const shock=(rand()+rand()+rand()-1.5)*Math.sqrt(2)*rg.vol;
+   const open=p*(1+(rand()-.5)*rg.vol*.35);
+   const close=open*(1+rg.drift+shock);
+   const high=Math.max(open,close)*(1+rand()*rg.vol*.85);
+   const low=Math.min(open,close)*(1-rand()*rg.vol*.85);
+   if(low<=stop){exit=open<stop?open:stop;reason="Stop-loss";break;}
+   if(high>=target){exit=target;reason="Gevinstmål";break;}
+   p=close;exit=close;
+  }
+  const gross=(exit-entry)*qty, net=gross-tradeCost;
+  equity+=net;costs+=tradeCost;closed++;st.closed++;st.net+=net;
+  if(net>0){wins++;grossWin+=net;st.wins++;}else{losses++;grossLoss+=Math.abs(net);}
+  peak=Math.max(peak,equity);maxDD=Math.max(maxDD,(peak-equity)/peak);
+ }
+ const profit=equity-start, pct=profit/start*100, pf=grossLoss?grossWin/grossLoss:(grossWin?Infinity:0);
+ $("stressEnd").textContent=kr(equity);
+ $("stressEnd").className="metric "+(profit>=0?"pass":"fail");
+ $("stressChange").textContent=(profit>=0?"+":"")+kr(profit)+" ("+(pct>=0?"+":"")+pct.toFixed(1).replace(".",",")+" %) · fast seed 20261229";
+ $("stressFinal").textContent=kr(equity);
+ $("stressProfit").textContent=(profit>=0?"+":"")+kr(profit)+" ("+(pct>=0?"+":"")+pct.toFixed(1).replace(".",",")+" %)";
+ $("stressWin").textContent=closed?(wins/closed*100).toFixed(1).replace(".",",")+" % ("+wins+" av "+closed+")":"–";
+ $("stressDD").textContent=(maxDD*100).toFixed(1).replace(".",",")+" %";
+ $("stressCount").textContent=closed+" lukket / "+skipped+" hoppet over";
+ $("stressCosts").textContent=kr(costs);
+ $("stressPF").textContent=Number.isFinite(pf)?pf.toFixed(2).replace(".",","):(pf===Infinity?"∞":"–");
+ $("stressRegimes").innerHTML="<b>Resultat per kunstig markedsregime</b><br>"+stats.map(s=>s.name+": "+s.closed+" handler · "+(s.net>=0?"+":"")+kr(s.net)+" · treff "+(s.closed?(s.wins/s.closed*100).toFixed(0):0)+" %").join("<br>");
+}
+
 function run(){
  const out=[];let passed=0;
  for(const [name,fn] of tests){try{fn();passed++;out.push({name,ok:true});}catch(e){out.push({name,ok:false,error:e.message});}}
@@ -54,4 +119,5 @@ function run(){
 $("run").addEventListener("click",run);
 $("reset").addEventListener("click",()=>{$("score").textContent="Klar for test";$("score").className="metric";$("summary").textContent="Ingen testkjøring aktiv."; $("results").innerHTML='<div class="muted">Trykk «Kjør alle tester» for å starte.</div>';});
 run();
+$("stressRun").addEventListener("click",stressTest);
 </script></body></html>
