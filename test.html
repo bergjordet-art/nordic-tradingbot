@@ -68,12 +68,15 @@ const tests=[
  ["Duplikatkjøp i samme instrument avvises",()=>{const p=[{symbol:"EQNR"}];assert(!canOpen("EQNR",p));assert(canOpen("DNB",p));}],
  ["Risiko per handel begrenses til omtrent 100 kr",()=>{const q=sizePosition(100,100000,100000);assert(q===50);assert(q*100*.02<=100);}],
  ["Posisjonsstørrelse begrenses til 40 % av egenkapital",()=>{const q=sizePosition(10,10000,10000);assert(q*10<=4000);}],
- ["Ingen kjøp uten tilgjengelig kontantbeholdning",()=>{assert(sizePosition(100,10000,0)===0);}],\n ["Kostnadsfilter avviser for liten norsk handel",()=>{assert(!isCostEffective(1000,29));}],\n ["Kostnadsfilter godkjenner stor nok norsk handel",()=>{assert(isCostEffective(4000,29));}],\n ["Kostnadsfilter inkluderer både kurtasje og spread",()=>{assert(roundTripCost(4000,29)===70);}]
+ ["Ingen kjøp uten tilgjengelig kontantbeholdning",()=>{assert(sizePosition(100,10000,0)===0);}],
+ ["Kostnadsfilter avviser for liten norsk handel",()=>{assert(!isCostEffective(1000,29));}],
+ ["Kostnadsfilter godkjenner stor nok norsk handel",()=>{assert(isCostEffective(4000,29));}],
+ ["Kostnadsfilter inkluderer både kurtasje og spread",()=>{assert(roundTripCost(4000,29)===70);}]
 ];
 
 function roundTripCost(notional,feePerSide=29,spreadPerSide=.0015){return feePerSide*2+notional*spreadPerSide*2;}
 function isCostEffective(notional,feePerSide=29,target=.04){const costs=roundTripCost(notional,feePerSide);const targetGross=notional*target;return targetGross-costs>=costs;}
-function renderCostFilter(){const n=4000,cost=roundTripCost(n),gross=n*.04;const min=(58/(.04-.006));$("nokCost").textContent=kr(cost);$("nokTarget").textContent=kr(gross);$("nokNet").textContent=kr(gross-cost);$("nokMin").textContent=kr(Math.ceil(min));}
+function renderCostFilter(){const n=4000,cost=roundTripCost(n),gross=n*.04;const min=(116/(.04-.006));$("nokCost").textContent=kr(cost);$("nokTarget").textContent=kr(gross);$("nokNet").textContent=kr(gross-cost);$("nokMin").textContent=kr(Math.ceil(min));}
 function seeded(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
 function kr(n){return Math.round(n).toLocaleString("nb-NO")+" kr";}
 function stressTest(){
