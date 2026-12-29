@@ -91,7 +91,7 @@ function stressTest(){
    const feeSide=usd?10.5:29,spreadRate=.0015;
    const fixedFees=feeSide*2;
    // Inkluderer stopptap, spread og kurtasje i risikobudsjettet på 100 kr.
-   const qtyByRisk=Math.floor((100-fixedFees)/(entry*(.02+spreadRate)));
+   const qtyByRisk=Math.floor((100-fixedFees)/(entry*(.02+spreadRate*2)));
    const qtyByAllocation=Math.floor(equity*.40/entry);
    const qtyByCash=Math.floor(equity/entry);
    const qty=Math.max(0,Math.min(qtyByRisk,qtyByAllocation,qtyByCash));
